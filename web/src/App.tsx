@@ -12,6 +12,7 @@ import { NotAuthorized } from "./routes/NotAuthorized";
 import { UserProvider, RequireUser, useUser } from "./user";
 import { syncFromServer, fullResync } from "./sync";
 import { autoBackfill, backfillImageThumbnails } from "./backfill";
+import { warmThumbnails } from "./warmThumbs";
 
 /**
  * Drives sync. Lives here rather than in App so it mounts only once an identity
@@ -24,7 +25,11 @@ function SyncRunner() {
     if (!me) return;
     // Boot with the authoritative snapshot; poll with the cheap delta.
     fullResync()
-      .then(() => autoBackfill())
+      .then(() => {
+        // Give the first screen of tiles a head start before warming the rest.
+        window.setTimeout(() => void warmThumbnails().catch(console.error), 3000);
+        return autoBackfill();
+      })
       .catch(console.error);
     // Pictures pushed from a Shortcut while the app is open get their real
     // thumbnails on the next poll rather than waiting for a relaunch.
@@ -32,6 +37,7 @@ function SyncRunner() {
       () =>
         syncFromServer()
           .then(() => backfillImageThumbnails({ limit: 40 }))
+          .then(() => warmThumbnails())
           .catch(console.error),
       60_000,
     );

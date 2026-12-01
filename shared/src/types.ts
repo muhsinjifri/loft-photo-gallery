@@ -122,4 +122,15 @@ export type PhotoKind = "thumb" | "preview" | "orig";
 export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 export const THUMB_PX = 512;
 export const PREVIEW_PX = 2048;
-export const JPEG_QUALITY = 0.92;
+/**
+ * Previews (the viewer's full-screen image, 2048px). 0.85 rather than 0.92:
+ * at 0.92 they averaged ~1 MB, which is seconds on mobile data before a photo
+ * sharpens; 0.85 is around half that with no visible difference on screen.
+ */
+export const JPEG_QUALITY = 0.85;
+/**
+ * Grid thumbnails are shown at ~130–260 CSS px, where 0.8 is indistinguishable
+ * from 0.92 but roughly half the bytes — and thumbnail bytes are what a cold
+ * grid waits on. Previews (the viewer) keep JPEG_QUALITY.
+ */
+export const THUMB_QUALITY = 0.8;

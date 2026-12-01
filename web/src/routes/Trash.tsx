@@ -5,7 +5,7 @@ export function Trash() {
     <GalleryView
       filter={{ trash: true, scope: "mine" }}
       title="Trash"
-      subtitle="resting for thirty days"
+      subtitle="deleted after 30 days"
       emptyKind="trash"
       emptyTitle="nothing in the trash"
       emptySub="deleted photos rest here for 30 days."

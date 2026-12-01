@@ -31,7 +31,7 @@ export function Month() {
     <GalleryView
       filter={{ year_month: ym ?? null, scope }}
       title={ym ? formatMonth(ym) : ""}
-      subtitle="a month, as it was"
+      groupBy="day"
       emptyKind="month"
       emptyTitle="quiet month"
       emptySub="nothing was kept from this stretch."

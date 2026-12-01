@@ -7,8 +7,8 @@ export function Home() {
   return (
     <GalleryView
       filter={{ scope }}
-      title="All pictures"
-      subtitle={scope === "ours" ? "everything you two have kept" : "everything you've kept"}
+      title={scope === "ours" ? "Shared" : "All photos"}
+      groupBy="day"
       emptyKind="photos"
       emptyTitle={scope === "ours" ? "nothing shared yet" : "no pictures yet"}
       emptySub={

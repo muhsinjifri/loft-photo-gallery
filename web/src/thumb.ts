@@ -1,5 +1,5 @@
 import exifr from "exifr";
-import { THUMB_PX, PREVIEW_PX, JPEG_QUALITY, type UploadMetadata } from "@loft/shared";
+import { THUMB_PX, PREVIEW_PX, JPEG_QUALITY, THUMB_QUALITY, type UploadMetadata } from "@loft/shared";
 import { withTimeout } from "./util";
 
 export interface PreparedUpload {
@@ -29,7 +29,7 @@ async function resizeImage(file: File, maxPx: number): Promise<Blob> {
   if (!ctx) throw new Error("no 2d ctx");
   ctx.drawImage(bitmap, 0, 0, w, h);
   bitmap.close();
-  return canvas.convertToBlob({ type: "image/jpeg", quality: JPEG_QUALITY });
+  return canvas.convertToBlob({ type: "image/jpeg", quality: maxPx <= THUMB_PX ? THUMB_QUALITY : JPEG_QUALITY });
 }
 
 // Draw a frame source (VideoFrame or HTMLVideoElement) to an OffscreenCanvas,
@@ -85,7 +85,7 @@ async function sourceToBlob(
     }
   }
 
-  return canvas.convertToBlob({ type: "image/jpeg", quality: JPEG_QUALITY });
+  return canvas.convertToBlob({ type: "image/jpeg", quality: maxPx <= THUMB_PX ? THUMB_QUALITY : JPEG_QUALITY });
 }
 
 // Tier 1: WebCodecs + mp4box.js — taps the device hardware decoder. Handles
@@ -268,7 +268,7 @@ async function placeholderVideoThumb(size: number): Promise<Blob> {
   ctx.lineTo(cx - tri / 2, cy + tri);
   ctx.closePath();
   ctx.fill();
-  return canvas.convertToBlob({ type: "image/jpeg", quality: JPEG_QUALITY });
+  return canvas.convertToBlob({ type: "image/jpeg", quality: THUMB_QUALITY });
 }
 
 export interface VideoThumbResult extends VideoThumbs {

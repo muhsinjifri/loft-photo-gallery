@@ -50,11 +50,11 @@ loft/
         ├── backfill.ts       client-side backfill of missing thumb/preview derivatives
         ├── thumb.ts / videoFrameWebCodecs.ts   canvas/WebCodecs resize + EXIF read
         ├── routes/           Home, Calendar, Month, Albums, AlbumDetail, Trash, Settings, NotAuthorized
-        ├── components/       AppShell, MasonryGrid, Viewer, Upload/*, Mobile{TopBar,BottomNav}, skeletons/, illustrations/, flourishes/
-        └── hooks/            useColumnCount
+        ├── components/       AppShell, PhotoGrid, Viewer, Upload/*, Mobile{TopBar,BottomNav}, skeletons/, illustrations/, flourishes/
+        └── hooks/            useGridColumns (container-width columns + persisted zoom level)
 ```
 
-**Client routes** (`App.tsx`): `/` · `/calendar` · `/m/:ym` · `/albums` · `/a/:id` · `/trash` · `/settings` · `/not-authorized`
+**Client routes** (`App.tsx`): `/` · `/calendar` · `/m/:ym` · `/albums` · `/a/:id` · `/trash` · `/settings` · `/not-authorized`. On any grid page, `?p=<photoId>` opens the viewer (pushed onto history so the phone's Back gesture closes it, and a refresh reopens it).
 
 ## Commands
 
@@ -118,12 +118,12 @@ npm run typecheck
 
 Browser does all resize work (zero Worker CPU):
 1. `exifr.parse(file)` — read EXIF (date, GPS, etc.)
-2. `createImageBitmap` + `OffscreenCanvas` → 512px thumb + 2048px preview JPEG @ 0.92 quality
+2. `createImageBitmap` + `OffscreenCanvas` → 512px thumb @ 0.8 + 2048px preview @ 0.85 JPEG quality
 3. Video: decode the first keyframe via WebCodecs + mp4box demux (`videoFrameWebCodecs.ts`), honoring the track rotation matrix; falls back to a hidden `<video>` element + canvas when WebCodecs/the codec is unsupported. Dark intro frames are skipped so the thumb isn't black.
 4. POST multipart: `original` + `thumb` + `preview` + `metadata` JSON
 5. Worker stores 3 R2 blobs + inserts D1 row
 
-Constants in `shared/src/types.ts`: `THUMB_PX=512`, `PREVIEW_PX=2048`, `JPEG_QUALITY=0.92`, `MAX_UPLOAD_BYTES=100MB`.
+Constants in `shared/src/types.ts`: `THUMB_PX=512`, `PREVIEW_PX=2048`, `JPEG_QUALITY=0.85` (preview), `THUMB_QUALITY=0.8`, `MAX_UPLOAD_BYTES=100MB`.
 
 ## Sync Contract
 
@@ -187,6 +187,9 @@ Constants in `shared/src/types.ts`: `THUMB_PX=512`, `PREVIEW_PX=2048`, `JPEG_QUA
 - **Un-sharing cannot revoke bytes already in the partner's service-worker cache** (`immutable, max-age=1y`). The D1 gate stops all new reads; already-downloaded thumbnails persist on their device until that cache is cleared.
 - **Design tokens are CSS variables, not Tailwind literals.** `web/src/styles.css` defines the whole palette as space-separated RGB channels per theme; `tailwind.config.ts` maps colour names onto `rgb(var(--x) / <alpha-value>)`, which is what keeps `/opacity` modifiers working through the indirection. Add a colour there, never as a hex in a component — a hardcoded value silently breaks one of the two themes.
 - **The token names (`paper`, `ink`) predate the current design** and are kept because the scale still runs the same direction in both themes; renaming would churn forty files for nothing. `paper-canvas` is the library surface and inverts between themes (white in light, black in dark) the way a macOS split view does.
+- **The grid is square tiles, not masonry.** `PhotoGrid` is a plain CSS grid; each day section uses `content-visibility: auto` with an exact `contain-intrinsic-size`, which is what keeps thousands of tiles cheap without a virtualiser. Columns come from the *container* width (ResizeObserver), not the window.
+- **Viewer slides sit at `(i - base) * W` on one track**, and paging animates the track, then commits the new index. Don't reset the track on index change instead: framer applies motion-value writes on the next frame, so a reset would flash the wrong slide for one frame.
+- **Viewer stage size uses a callback ref.** Radix's `Dialog.Portal` mounts children after the first commit, so a `useRef` read in an effect is null and the stage never gets measured (blank viewer).
 - **The Viewer is deliberately dark in both themes.** A photograph is judged against black, and Photos does not lighten its lightbox in light mode, so the viewer chrome uses fixed white-on-black rather than tokens.
 - **Theme is applied by an inline script in `index.html` before first paint.** Without it a dark install flashes the light room for a frame while React boots.
 - **`/api/me` returns the configured roster, not just provisioned users.** `users` rows are written on a person's first request, so a freshly deployed two-person Loft would look single-user until the second person visited — hiding every sharing control behind the very thing it was needed for. Ids are positional, so an allowed email's id is knowable in advance; entries with no row come back `pending: true`.

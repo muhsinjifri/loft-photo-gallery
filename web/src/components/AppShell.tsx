@@ -8,7 +8,6 @@ import { MobileBottomNav } from "./MobileBottomNav";
 import { KeyboardShortcutsProvider } from "./KeyboardShortcutsProvider";
 import {
   UploadProvider,
-  UploadFAB,
   UploadDropZone,
   UploadProgressSheet,
 } from "./Upload";
@@ -38,7 +37,6 @@ export function AppShell({ syncRunner }: { syncRunner?: ReactNode }) {
           </div>
         </div>
         <MobileBottomNav />
-        <UploadFAB />
         <UploadDropZone />
         <UploadProgressSheet />
         {syncRunner}

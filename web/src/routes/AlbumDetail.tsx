@@ -64,12 +64,12 @@ export function AlbumDetail() {
       title={album?.name ?? "Album"}
       subtitle={
         !album
-          ? "a curated collection"
+          ? undefined
           : !mine
             ? `${displayNameFor(album.owner_id)}'s album`
             : shared && partner
               ? `shared with ${partner.display_name}`
-              : "a curated collection"
+              : undefined
       }
       emptyKind="album"
       emptyTitle="empty album"
